@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability Lab – 7th Grade</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1b2d;
+    --card: #1a2d45;
+    --card2: #162638;
+    --accent1: #f9c74f;
+    --accent2: #43d9ad;
+    --accent3: #f8a5c2;
+    --accent4: #a78bfa;
+    --red: #ff6b6b;
+    --text: #e8f4f8;
+    --muted: #7a9bb5;
+    --border: #2a4060;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(67,217,173,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(167,139,250,0.07) 0%, transparent 50%);
+  }
+
+  header {
+    background: linear-gradient(135deg, #0a1628 0%, #1a2d45 100%);
+    border-bottom: 3px solid var(--accent1);
+    padding: 28px 24px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '🎲🔮🃏';
+    position: absolute; top: 8px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px; opacity: 0.3; letter-spacing: 12px;
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--accent1);
+    text-shadow: 0 0 30px rgba(249,199,79,0.4);
+    letter-spacing: 1px;
+  }
+  header p {
+    color: var(--accent2);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-top: 6px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .progress-bar-wrap {
+    background: var(--card2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .progress-label { font-size: 0.8rem; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .progress-track {
+    flex: 1; height: 10px; background: var(--border);
+    border-radius: 999px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent1));
+    border-radius: 999px;
+    transition: width 0.6s cubic-bezier(.4,0,.2,1);
+  }
+  .score-badge {
+    background: var(--accent1);
+    color: #1a1a2e;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 0;
+    background: var(--card2);
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    padding: 0 16px;
+  }
+  nav.tabs button {
+    padding: 14px 22px;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: var(--muted);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: -2px;
+  }
+  nav.tabs button:hover { color: var(--text); }
+  nav.tabs button.active {
+    color: var(--accent1);
+    border-bottom-color: var(--accent1);
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px; }
+
+  .intro-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent2);
+    border-radius: 16px;
+    padding: 22px 26px;
+    margin-bottom: 28px;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .intro-card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+  .intro-card .formula {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    margin-top: 14px;
+    font-weight: 800;
+    color: var(--accent1);
+    font-size: 1.05rem;
+    text-align: center;
+    letter-spacing: 1px;
+  }
+
+  /* ===== DICE ===== */
+  .dice-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .dice-row {
+    display: flex; gap: 24px; flex-wrap: wrap; justify-content: center;
+  }
+  .die {
+    width: 80px; height: 80px;
+    background: white;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: transform 0.1s;
+    border: 3px solid #ddd;
+    user-select: none;
+  }
+  .die:hover { transform: scale(1.06); }
+  .die.rolling {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes shake {
+    0%,100%{transform:rotate(0deg) scale(1)}
+    10%{transform:rotate(-12deg) scale(1.1)}
+    30%{transform:rotate(12deg) scale(1.12)}
+    50%{transform:rotate(-10deg) scale(1.08)}
+    70%{transform:rotate(8deg) scale(1.1)}
+    90%{transform:rotate(-4deg) scale(1.05)}
+  }
+
+  .roll-btn {
+    background: linear-gradient(135deg, var(--accent1), #f4a100);
+    color: #1a1a2e;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 36px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    cursor: pointer;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(249,199,79,0.35);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .roll-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(249,199,79,0.45); }
+  .roll-btn:active { transform: translateY(1px); }
+
+  .result-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 24px;
+    text-align: center;
+    min-width: 260px;
+  }
+  .result-box .sum {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4rem;
+    color: var(--accent1);
+  }
+  .result-box .label { color: var(--muted); font-size: 0.85rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+
+  .tally-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 10px;
+    width: 100%;
+  }
+  .tally-cell {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .tally-cell .tally-num { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: var(--accent2); }
+  .tally-cell .tally-label { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
+  .tally-cell .tally-bar-wrap { height: 6px; background: var(--border); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+  .tally-cell .tally-bar { height: 100%; background: var(--accent2); border-radius: 999px; transition: width 0.4s; }
+
+  /* ===== MARBLES ===== */
+  .bag {
+    position: relative;
+    width: 220px; height: 220px;
+    background: radial-gradient(circle at 35% 30%, #2a3a50, #0f1f30);
+    border-radius: 50%;
+    border: 4px solid #3a5070;
+    margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap;
+    padding: 28px;
+    gap: 6px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6), inset 0 4px 12px rgba(255,255,255,0.05);
+    overflow: hidden;
+  }
+  .marble {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s;
+    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.4), inset 2px 2px 6px rgba(255,255,255,0.4);
+    flex-shrink: 0;
+  }
+  .marble:hover { transform: scale(1.2); }
+  .marble.red { background: radial-gradient(circle at 35% 35%, #ff9999, #cc0000); }
+  .marble.blue { background: radial-gradient(circle at 35% 35%, #88bbff, #0044cc); }
+  .marble.green { background: radial-gradient(circle at 35% 35%, #88ffaa, #008822); }
+  .marble.yellow { background: radial-gradient(circle at 35% 35%, #ffee88, #ccaa00); }
+  .marble.purple { background: radial-gradient(circle at 35% 35%, #cc88ff, #6600cc); }
+
+  .picked-marble {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    margin: 0 auto;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5), inset -6px -6px 14px rgba(0,0,0,0.4), inset 4px 4px 10px rgba(255,255,255,0.4);
+    transition: all 0.3s;
+  }
+  .picked-marble.hidden { opacity: 0; transform: scale(0.5); }
+
+  .marble-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .color-btn {
+    border: none; border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+  .color-btn:hover { transform: scale(1.05); }
+  .color-btn.add-red { background: #cc3333; color: white; }
+  .color-btn.add-blue { background: #0055cc; color: white; }
+  .color-btn.add-green { background: #007722; color: white; }
+  .color-btn.add-yellow { background: #ccaa00; color: #1a1a2e; }
+  .color-btn.add-purple { background: #7700cc; color: white; }
+
+  .marble-stats {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  }
+  .mstat {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    text-align: center;
+    min-width: 80px;
+  }
+  .mstat .mnum { font-family: 'Fredoka One', cursive; font-size: 1.5rem; }
+  .mstat .mlabel { font-size: 0.7rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+  .mstat.red .mnum { color: #ff6b6b; }
+  .mstat.blue .mnum { color: #6ba4ff; }
+  .mstat.green .mnum { color: #43d9ad; }
+  .mstat.yellow .mnum { color: var(--accent1); }
+  .mstat.purple .mnum { color: var(--accent4); }
+
+  /* ===== CARDS ===== */
+  .deck-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .playing-card {
+    width: 44px; height: 64px;
+    background: white;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    color: #1a1a2e;
+    line-height: 1.1;
+    user-select: none;
+  }
+  .playing-card.red-suit { color: #cc0000; }
+  .playing-card.face-down {
+    background: linear-gradient(135deg, #1a3a6a, #0a1f40);
+    border-color: #2a5090;
+    color: transparent;
+  }
+  .playing-card.face-down::before {
+    content: '🂠';
+    font-size: 1.4rem;
+    color: rgba(255,255,255,0.2);
+  }
+  .playing-card:hover { transform: translateY(-4px) scale(1.05); z-index: 10; }
+  .playing-card.drawn { opacity: 0.25; pointer-events: none; }
+
+  .drawn-card-display {
+    width: 100px; height: 145px;
+    background: white;
+    border-radius: 12px;
+    border: 2px solid #ddd;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0 auto;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    transition: all 0.3s;
+    color: #1a1a2e;
+    line-height: 1.2;
+  }
+  .drawn-card-display.red-card { color: #cc0000; }
+  .drawn-card-display.empty {
+    background: var(--card2);
+    border-color: var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 12px;
+  }
+
+  /* ===== QUIZ ===== */
+  .quiz-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .quiz-card h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1rem;
+    color: var(--accent4);
+    margin-bottom: 6px;
+  }
+  .quiz-q {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-option {
+    background: var(--card2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--accent4);
+    background: rgba(167,139,250,0.1);
+  }
+  .quiz-option.correct { border-color: var(--accent2); background: rgba(67,217,173,0.15); color: var(--accent2); }
+  .quiz-option.wrong { border-color: var(--red); background: rgba(255,107,107,0.15); color: var(--red); }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(67,217,173,0.1); border: 1px solid var(--accent2); color: var(--accent2); }
+  .quiz-feedback.wrong { background: rgba(255,107,107,0.1); border: 1px solid var(--red); color: var(--red); }
+
+  /* Shared */
+  .section-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    margin-bottom: 6px;
+  }
+  .section-subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .card-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-block h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tag {
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    vertical-align: middle;
+  }
+  .tag-exp { background: rgba(249,199,79,0.15); color: var(--accent1); border: 1px solid rgba(249,199,79,0.3); }
+  .tag-theo { background: rgba(67,217,173,0.15); color: var(--accent2); border: 1px solid rgba(67,217,173,0.3); }
+
+  .prob-fraction {
+    display: inline-flex; flex-direction: column; align-items: center;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.2;
+    color: var(--accent1);
+    margin: 0 6px;
+  }
+  .prob-fraction hr { width: 100%; border: 1px solid var(--accent1); margin: 2px 0; }
+
+  .reset-btn {
+    background: none;
+    border: 2px solid var(--red);
+    color: var(--red);
+    border-radius: 10px;
+    padding: 8px 20px;
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .reset-btn:hover { background: var(--red); color: white; }
+
+  .pick-btn {
+    background: linear-gradient(135deg, var(--accent3), #e05090);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 30px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(248,165,194,0.3);
+    transition: transform 0.15s;
+  }
+  .pick-btn:hover { transform: translateY(-2px); }
+
+  .draw-btn {
+    background: linear-gradient(135deg, var(--accent4), #6d28d9);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 30px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(167,139,250,0.3);
+    transition: transform 0.15s;
+  }
+  .draw-btn:hover { transform: translateY(-2px); }
+
+  .history-list {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    max-height: 80px; overflow-y: auto;
+  }
+  .history-chip {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media(max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+
+  .info-pill {
+    display: inline-block;
+    background: rgba(249,199,79,0.1);
+    border: 1px solid rgba(249,199,79,0.3);
+    color: var(--accent1);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin: 4px 2px;
+  }
+
+  .confetti { position: fixed; pointer-events: none; z-index: 9999; }
+
+  footer {
+    text-align: center;
+    padding: 30px 16px 10px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎲 Probability Lab</h1>
+  <p>7th Grade Interactive Activity</p>
+</header>
+
+<div class="progress-bar-wrap">
+  <span class="progress-label">PROGRESS</span>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <span class="score-badge" id="scoreBadge">Score: 0 / 8</span>
+</div>
+
+<nav class="tabs">
+  <button class="active" onclick="switchTab('intro',this)">📖 Intro</button>
+  <button onclick="switchTab('dice',this)">🎲 Dice</button>
+  <button onclick="switchTab('marbles',this)">🔮 Marbles</button>
+  <button onclick="switchTab('cards',this)">🃏 Cards</button>
+  <button onclick="switchTab('quiz',this)">🧠 Quiz</button>
+</nav>
+
+<!-- ===================== INTRO ===================== -->
+<div id="intro" class="section active">
+<main>
+  <div class="section-title" style="color:var(--accent1)">Welcome to Probability Lab!</div>
+  <div class="section-subtitle">Learn by doing — experiments, predictions & math</div>
+
+  <div class="intro-card">
+    <h2>📐 What is Probability?</h2>
+    <p>Probability tells us <strong>how likely</strong> an event is to happen. It's always a number between <strong>0</strong> (impossible) and <strong>1</strong> (certain). We can write it as a fraction, decimal, or percent.</p>
+    <div class="formula">
+      P(event) = <span style="color:var(--accent2)">Number of favorable outcomes</span> ÷ <span style="color:var(--accent3)">Total number of outcomes</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card-block">
+      <h3 style="color:var(--accent2)">🔬 Theoretical Probability</h3>
+      <p style="line-height:1.7">What we <em>expect</em> to happen based on math. If you flip a fair coin, the theoretical probability of heads is <strong>1/2</strong> — because there's 1 favorable outcome out of 2 possible outcomes.</p>
+    </div>
+    <div class="card-block">
+      <h3 style="color:var(--accent3)">🧪 Experimental Probability</h3>
+      <p style="line-height:1.7">What <em>actually happens</em> when you run an experiment. If you flip a coin 10 times and get 6 heads, the experimental probability is <strong>6/10</strong>. It may differ from theoretical!</p>
+    </div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent4)">🗺️ Your Mission</h3>
+    <p style="line-height:1.8">Complete <strong>3 interactive experiments</strong> using dice, marbles, and playing cards. After each one, compare your results to the theoretical probability. Then test your understanding with the <strong>Quiz</strong>!</p>
+    <br>
+    <span class="info-pill">🎲 Dice → Rolling sums</span>
+    <span class="info-pill">🔮 Marbles → Bag draws</span>
+    <span class="info-pill">🃏 Cards → Deck draws</span>
+    <span class="info-pill">🧠 Quiz → 8 questions</span>
+  </div>
+</main>
+</div>
+
+<!-- ===================== DICE ===================== -->
+<div id="dice" class="section">
+<main>
+  <div class="section-title" style="color:var(--accent1)">🎲 Dice Rolling Lab</div>
+  <div class="section-subtitle">Roll two dice and analyze the outcomes</div>
+
+  <div class="intro-card">
+    <h2>🎯 Experiment Setup</h2>
+    <p>Roll two 6-sided dice. Record the <strong>sum</strong> of both dice. With two dice, sums range from <strong>2 to 12</strong> — but not all sums are equally likely! There are 36 total possible outcomes.</p>
+    <div class="formula">P(sum = 7) = 6/36 = 1/6 ≈ 16.7% &nbsp;← most likely sum!</div>
+  </div>
+
+  <div class="card-block dice-area">
+    <h3 style="color:var(--accent1)">Click the button to roll!</h3>
+    <div class="dice-row">
+      <div class="die" id="die1" onclick="rollDice()">⚀</div>
+      <div class="die" id="die2" onclick="rollDice()">⚀</div>
+    </div>
+    <div class="result-box" id="diceResult">
+      <div class="label">SUM OF DICE</div>
+      <div class="sum" id="diceSum">–</div>
+      <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;" id="diceRolls">Rolls: 0</div>
+    </div>
+    <button class="roll-btn" onclick="rollDice()">🎲 Roll Dice!</button>
+    <button class="reset-btn" onclick="resetDice()">↺ Reset</button>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent2)"><span class="tag tag-exp">Experimental</span> Roll Tally</h3>
+    <div class="tally-grid" id="tallGrid"></div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent2)">🤔 Think About It</h3>
+    <p style="line-height:1.7">Roll the dice at least <strong>20 times</strong>. Then answer: Which sum appeared most often? How does that compare to the theoretical probability? Try to roll 50+ times — does your experimental probability get closer to the theoretical?</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card-block">
+      <h3 style="color:var(--accent4)">Theoretical Probabilities</h3>
+      <div id="theorGrid" style="display:flex;flex-direction:column;gap:6px;font-size:0.85rem;"></div>
+    </div>
+    <div class="card-block">
+      <h3 style="color:var(--accent3)">Your Experimental Results</h3>
+      <div id="expGrid" style="display:flex;flex-direction:column;gap:6px;font-size:0.85rem;"></div>
+    </div>
+  </div>
+</main>
+</div>
+
+<!-- ===================== MARBLES ===================== -->
+<div id="marbles" class="section">
+<main>
+  <div class="section-title" style="color:var(--accent3)">🔮 Marble Bag Lab</div>
+  <div class="section-subtitle">Draw marbles and calculate probability</div>
+
+  <div class="intro-card" style="border-left-color:var(--accent3)">
+    <h2 style="color:var(--accent3)">🎯 Experiment Setup</h2>
+    <p>You have a bag of <strong>colored marbles</strong>. Click <em>Pick a Marble</em> to draw one at random, record the color, then put it back (<strong>with replacement</strong>). Add or remove marbles to change the probabilities!</p>
+    <div class="formula">P(red) = Red Marbles ÷ Total Marbles</div>
+  </div>
+
+  <div class="card-block" style="text-align:center">
+    <h3 style="color:var(--accent3); justify-content:center">The Bag</h3>
+    <div class="bag" id="marbleBag"></div>
+    <div style="margin-top:20px;">
+      <div class="label" style="color:var(--muted);font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">Add Marbles</div>
+      <div class="marble-controls">
+        <button class="color-btn add-red" onclick="addMarble('red')">+ Red</button>
+        <button class="color-btn add-blue" onclick="addMarble('blue')">+ Blue</button>
+        <button class="color-btn add-green" onclick="addMarble('green')">+ Green</button>
+        <button class="color-btn add-yellow" onclick="addMarble('yellow')">+ Yellow</button>
+        <button class="color-btn add-purple" onclick="addMarble('purple')">+ Purple</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent3); justify-content:center">Current Bag Contents</h3>
+    <div class="marble-stats" id="marbleStats"></div>
+  </div>
+
+  <div class="card-block" style="text-align:center">
+    <h3 style="color:var(--accent3); justify-content:center">Draw a Marble</h3>
+    <div style="margin:16px 0;">
+      <div class="picked-marble hidden" id="pickedMarble"></div>
+    </div>
+    <div style="font-size:1.1rem;font-weight:800;margin:10px 0;" id="pickedLabel" style="color:var(--muted)"></div>
+    <button class="pick-btn" onclick="pickMarble()">🔮 Pick a Marble!</button>
+    <div style="margin-top:12px;">
+      <button class="reset-btn" onclick="resetMarbles()">↺ Reset Draws</button>
+    </div>
+    <div style="margin-top:16px; color:var(--muted);font-size:0.85rem;" id="marbleDrawCount">Draws: 0</div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent2)">📊 Results</h3>
+    <div id="marbleResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent4)">🤔 Challenge Questions</h3>
+    <ul style="line-height:2; padding-left:20px;">
+      <li>If you have 3 red and 7 blue marbles, what is P(red)?</li>
+      <li>If P(green) = 1/4, how many green marbles are in a bag of 20?</li>
+      <li>What happens to P(red) when you add more red marbles?</li>
+    </ul>
+  </div>
+</main>
+</div>
+
+<!-- ===================== CARDS ===================== -->
+<div id="cards" class="section">
+<main>
+  <div class="section-title" style="color:var(--accent4)">🃏 Card Deck Lab</div>
+  <div class="section-subtitle">Draw cards and explore probability with a standard deck</div>
+
+  <div class="intro-card" style="border-left-color:var(--accent4)">
+    <h2 style="color:var(--accent4)">🎯 Deck Facts</h2>
+    <p>A standard deck has <strong>52 cards</strong>: 4 suits (♠ ♥ ♦ ♣), 13 cards each (A, 2–10, J, Q, K). Hearts ♥ and Diamonds ♦ are red; Spades ♠ and Clubs ♣ are black.</p>
+    <div class="formula">P(ace) = 4/52 = 1/13 &nbsp;|&nbsp; P(heart) = 13/52 = 1/4</div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent4)">The Deck — Click a Card to Draw It!</h3>
+    <div class="deck-display" id="deckDisplay"></div>
+    <div style="text-align:center;margin-top:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="draw-btn" onclick="drawRandomCard()">🃏 Draw Random Card</button>
+      <button class="reset-btn" onclick="resetDeck()">↺ Reshuffle Deck</button>
+    </div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent4)">Last Card Drawn</h3>
+    <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;">
+      <div class="drawn-card-display empty" id="drawnCardDisplay">No card drawn yet</div>
+      <div style="flex:1;min-width:180px;">
+        <div id="cardInfo" style="line-height:2;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent2)">📊 Draws So Far</h3>
+    <div class="two-col">
+      <div>
+        <div style="font-size:0.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:8px;">By Color</div>
+        <div id="colorStats"></div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:8px;">By Suit</div>
+        <div id="suitStats"></div>
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <div style="font-size:0.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:8px;">Draw History</div>
+      <div class="history-list" id="cardHistory"></div>
+    </div>
+  </div>
+
+  <div class="card-block">
+    <h3 style="color:var(--accent4)">🤔 Probability Questions to Explore</h3>
+    <ul style="line-height:2.2; padding-left:20px;">
+      <li>What is P(drawing a face card: J, Q, or K)?</li>
+      <li>What is P(drawing a red ace)?</li>
+      <li>You drew 1 ace. Now what is P(ace) for the next draw?</li>
+      <li>Are drawing a heart and drawing a king <em>mutually exclusive</em>?</li>
+    </ul>
+  </div>
+</main>
+</div>
+
+<!-- ===================== QUIZ ===================== -->
+<div id="quiz" class="section">
+<main>
+  <div class="section-title" style="color:var(--accent4)">🧠 Probability Quiz</div>
+  <div class="section-subtitle">Test your knowledge — 8 questions</div>
+
+  <div id="quizContainer"></div>
+
+  <div class="card-block" style="text-align:center;" id="quizSummary" style="display:none">
+    <div style="font-family:'Fredoka One',cursive;font-size:2rem;color:var(--accent1);" id="finalScore"></div>
+    <p style="color:var(--muted);margin-top:8px;" id="finalMsg"></p>
+    <button class="roll-btn" style="margin-top:16px;" onclick="resetQuiz()">🔄 Try Again</button>
+  </div>
+</main>
+</div>
+
+<footer>🎲 Probability Lab • 7th Grade Math • Interactive Edition</footer>
+
+<script>
+// ======= STATE =======
+let diceRolls = {};
+let totalRolls = 0;
+let marbles = {red:3, blue:4, green:2, yellow:1, purple:2};
+let marbleDraws = {};
+let totalMarbleDraws = 0;
+let drawnCards = new Set();
+let cardDrawHistory = [];
+let cardColorCount = {red:0,black:0};
+let cardSuitCount = {'♠':0,'♥':0,'♦':0,'♣':0};
+let score = 0;
+let quizAnswered = {};
+
+const SUITS = ['♠','♥','♦','♣'];
+const VALUES = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const RED_SUITS = ['♥','♦'];
+const DICE_FACES = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+
+for(let i=2;i<=12;i++) diceRolls[i]=0;
+
+// ======= TABS =======
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ======= DICE =======
+function rollDice() {
+  const d1 = Math.ceil(Math.random()*6);
+  const d2 = Math.ceil(Math.random()*6);
+  const sum = d1+d2;
+
+  const die1 = document.getElementById('die1');
+  const die2 = document.getElementById('die2');
+  die1.classList.remove('rolling'); die2.classList.remove('rolling');
+  void die1.offsetWidth; void die2.offsetWidth;
+  die1.classList.add('rolling'); die2.classList.add('rolling');
+
+  die1.textContent = DICE_FACES[d1-1];
+  die2.textContent = DICE_FACES[d2-1];
+
+  diceRolls[sum]++;
+  totalRolls++;
+
+  document.getElementById('diceSum').textContent = sum;
+  document.getElementById('diceRolls').textContent = `Rolls: ${totalRolls}`;
+
+  updateDiceTally();
+}
+
+function resetDice() {
+  for(let i=2;i<=12;i++) diceRolls[i]=0;
+  totalRolls=0;
+  document.getElementById('diceSum').textContent='–';
+  document.getElementById('diceRolls').textContent='Rolls: 0';
+  document.getElementById('die1').textContent=DICE_FACES[0];
+  document.getElementById('die2').textContent=DICE_FACES[0];
+  updateDiceTally();
+}
+
+const THEO_WAYS = {2:1,3:2,4:3,5:4,6:5,7:6,8:5,9:4,10:3,11:2,12:1};
+const maxTally = () => Math.max(...Object.values(diceRolls), 1);
+
+function updateDiceTally() {
+  const tg = document.getElementById('tallGrid');
+  const eg = document.getElementById('expGrid');
+  const thg = document.getElementById('theorGrid');
+  tg.innerHTML='';
+  eg.innerHTML='';
+  thg.innerHTML='';
+
+  const mx = maxTally();
+  for(let s=2;s<=12;s++){
+    const cell = document.createElement('div');
+    cell.className='tally-cell';
+    const pct = totalRolls>0 ? Math.round(diceRolls[s]/totalRolls*100) : 0;
+    cell.innerHTML=`<div class="tally-label">Sum ${s}</div><div class="tally-num">${diceRolls[s]}</div><div class="tally-bar-wrap"><div class="tally-bar" style="width:${mx>0?diceRolls[s]/mx*100:0}%"></div></div>`;
+    tg.appendChild(cell);
+
+    const theo = (THEO_WAYS[s]/36*100).toFixed(1);
+    thg.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;"><span style="background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:2px 10px;font-weight:800;color:var(--accent1);min-width:55px;text-align:center;">Sum ${s}</span><span style="color:var(--accent2)">${THEO_WAYS[s]}/36</span><span style="color:var(--muted);font-size:0.8rem;">(${theo}%)</span></div>`;
+    eg.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;"><span style="background:var(--card2);border:1px solid var(--border);border-radius:6px;padding:2px 10px;font-weight:800;color:var(--accent1);min-width:55px;text-align:center;">Sum ${s}</span><span style="color:var(--accent3)">${diceRolls[s]}/${totalRolls||0}</span><span style="color:var(--muted);font-size:0.8rem;">${totalRolls>0?pct+'%':'–'}</span></div>`;
+  }
+}
+
+// ======= MARBLES =======
+const MARBLE_COLORS = {
+  red:'#cc3333', blue:'#0055cc', green:'#008822', yellow:'#ccaa00', purple:'#7700cc'
+};
+
+function renderMarbles() {
+  const bag = document.getElementById('marbleBag');
+  bag.innerHTML='';
+  let all = [];
+  for(const [c,n] of Object.entries(marbles)) for(let i=0;i<n;i++) all.push(c);
+  all.forEach(c=>{
+    const m=document.createElement('div');
+    m.className=`marble ${c}`;
+    m.title=c;
+    bag.appendChild(m);
+  });
+  renderMarbleStats();
+}
+
+function renderMarbleStats() {
+  const total = Object.values(marbles).reduce((a,b)=>a+b,0);
+  const el = document.getElementById('marbleStats');
+  el.innerHTML='';
+  const colors = ['red','blue','green','yellow','purple'];
+  colors.forEach(c=>{
+    const d=document.createElement('div');
+    d.className=`mstat ${c}`;
+    const prob=total>0?(marbles[c]/total).toFixed(2):'0.00';
+    d.innerHTML=`<div class="mnum">${marbles[c]}</div><div class="mlabel">${c}</div><div style="font-size:0.75rem;color:var(--muted);margin-top:2px;">${marbles[c]}/${total}=${prob}</div>`;
+    el.appendChild(d);
+  });
+  renderMarbleResults(total);
+}
+
+function renderMarbleResults(total) {
+  const el = document.getElementById('marbleResults');
+  el.innerHTML='';
+  if(totalMarbleDraws===0){el.innerHTML='<div style="color:var(--muted)">No draws yet — pick some marbles!</div>';return;}
+  const colors=['red','blue','green','yellow','purple'];
+  colors.forEach(c=>{
+    const cnt=marbleDraws[c]||0;
+    const exp=cnt/totalMarbleDraws;
+    const theo=total>0?marbles[c]/total:0;
+    el.innerHTML+=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><span style="width:14px;height:14px;border-radius:50%;background:${MARBLE_COLORS[c]};display:inline-block;flex-shrink:0;"></span><span style="min-width:60px;font-weight:700;text-transform:capitalize">${c}</span><span style="color:var(--accent3)">Drawn: ${cnt}/${totalMarbleDraws}</span><span style="color:var(--muted);font-size:0.85rem">Exp: ${(exp*100).toFixed(0)}% | Theo: ${(theo*100).toFixed(0)}%</span></div>`;
+  });
+}
+
+function addMarble(color) {
+  if(Object.values(marbles).reduce((a,b)=>a+b,0)>=20) return;
+  marbles[color]++;
+  renderMarbles();
+}
+
+function pickMarble() {
+  const total = Object.values(marbles).reduce((a,b)=>a+b,0);
+  if(total===0) return;
+  let all=[];
+  for(const [c,n] of Object.entries(marbles)) for(let i=0;i<n;i++) all.push(c);
+  const picked = all[Math.floor(Math.random()*all.length)];
+  marbleDraws[picked]=(marbleDraws[picked]||0)+1;
+  totalMarbleDraws++;
+
+  const pm = document.getElementById('pickedMarble');
+  const pl = document.getElementById('pickedLabel');
+  pm.className=`picked-marble ${picked}`;
+  pl.innerHTML=`<span style="color:${MARBLE_COLORS[picked]};text-transform:capitalize;font-size:1.3rem">${picked} marble!</span>`;
+  document.getElementById('marbleDrawCount').textContent=`Draws: ${totalMarbleDraws}`;
+  renderMarbleStats();
+}
+
+function resetMarbles() {
+  marbleDraws={};
+  totalMarbleDraws=0;
+  const pm=document.getElementById('pickedMarble');
+  pm.className='picked-marble hidden';
+  document.getElementById('pickedLabel').textContent='';
+  document.getElementById('marbleDrawCount').textContent='Draws: 0';
+  renderMarbleStats();
+}
+
+// ======= CARDS =======
+function buildDeck() {
+  const deck=[];
+  for(const s of SUITS) for(const v of VALUES) deck.push({suit:s,value:v,id:`${v}${s}`});
+  return deck;
+}
+
+let fullDeck = buildDeck();
+
+function renderDeck() {
+  const el = document.getElementById('deckDisplay');
+  el.innerHTML='';
+  fullDeck.forEach(card=>{
+    const c=document.createElement('div');
+    const isRed=RED_SUITS.includes(card.suit);
+    c.className=`playing-card${isRed?' red-suit':''}${drawnCards.has(card.id)?' drawn':''}`;
+    c.innerHTML=`<span>${card.value}</span><span>${card.suit}</span>`;
+    c.title=`${card.value} of ${card.suit}`;
+    c.onclick=()=>drawCard(card);
+    el.appendChild(c);
+  });
+  updateCardStats();
+}
+
+function drawCard(card) {
+  if(drawnCards.has(card.id)) return;
+  drawnCards.add(card.id);
+  const isRed=RED_SUITS.includes(card.suit);
+  cardDrawHistory.push(card);
+  cardColorCount[isRed?'red':'black']++;
+  cardSuitCount[card.suit]++;
+  updateDrawnDisplay(card, isRed);
+  renderDeck();
+}
+
+function drawRandomCard() {
+  const remaining = fullDeck.filter(c=>!drawnCards.has(c.id));
+  if(remaining.length===0) return;
+  const card=remaining[Math.floor(Math.random()*remaining.length)];
+  drawCard(card);
+}
+
+function updateDrawnDisplay(card, isRed) {
+  const el=document.getElementById('drawnCardDisplay');
+  el.className=`drawn-card-display${isRed?' red-card':''}`;
+  el.innerHTML=`<span style="font-size:1.6rem">${card.value}</span><span style="font-size:1.4rem">${card.suit}</span>`;
+
+  const isFace=['J','Q','K'].includes(card.value);
+  const isAce=card.value==='A';
+  const remaining=52-drawnCards.size;
+  document.getElementById('cardInfo').innerHTML=`
+    <div style="margin-bottom:6px"><strong style="color:var(--accent1)">${card.value} of ${card.suit}</strong></div>
+    <div style="color:var(--muted);font-size:0.85rem;line-height:1.9">
+      Color: <strong style="color:${isRed?'#ff6b6b':'#bbb'}">${isRed?'Red ♥♦':'Black ♠♣'}</strong><br>
+      Face Card: <strong style="color:${isFace?'var(--accent2)':'var(--muted)'}">${isFace?'Yes ✓':'No'}</strong><br>
+      Ace: <strong style="color:${isAce?'var(--accent1)':'var(--muted)'}">${isAce?'Yes ✓':'No'}</strong><br>
+      Cards remaining: <strong style="color:var(--accent3)">${remaining}/52</strong>
+    </div>`;
+}
+
+function updateCardStats() {
+  const total=cardDrawHistory.length;
+  const cs=document.getElementById('colorStats');
+  const ss=document.getElementById('suitStats');
+  const ch=document.getElementById('cardHistory');
+
+  cs.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px;font-size:0.9rem;">
+    <div>🔴 Red: <strong style="color:#ff6b6b">${cardColorCount.red}</strong> <span style="color:var(--muted)">${total>0?'('+Math.round(cardColorCount.red/total*100)+'%)':''}</span></div>
+    <div>⚫ Black: <strong style="color:#ccc">${cardColorCount.black}</strong> <span style="color:var(--muted)">${total>0?'('+Math.round(cardColorCount.black/total*100)+'%)':''}</span></div>
+    <div style="color:var(--muted);font-size:0.8rem;">Theo: 50% each</div>
+  </div>`;
+
+  ss.innerHTML='';
+  for(const suit of SUITS){
+    const isRed=RED_SUITS.includes(suit);
+    ss.innerHTML+=`<div style="font-size:0.9rem;margin-bottom:4px;"><span style="color:${isRed?'#ff6b6b':'#ccc'}">${suit}</span>: <strong>${cardSuitCount[suit]}</strong> <span style="color:var(--muted)">${total>0?'('+Math.round(cardSuitCount[suit]/total*100)+'%)':''}</span></div>`;
+  }
+
+  ch.innerHTML='';
+  cardDrawHistory.slice(-20).forEach(c=>{
+    const isRed=RED_SUITS.includes(c.suit);
+    const chip=document.createElement('div');
+    chip.className='history-chip';
+    chip.style.color=isRed?'#ff8080':'#ccc';
+    chip.textContent=`${c.value}${c.suit}`;
+    ch.appendChild(chip);
+  });
+}
+
+function resetDeck() {
+  drawnCards=new Set();
+  cardDrawHistory=[];
+  cardColorCount={red:0,black:0};
+  cardSuitCount={'♠':0,'♥':0,'♦':0,'♣':0};
+  document.getElementById('drawnCardDisplay').className='drawn-card-display empty';
+  document.getElementById('drawnCardDisplay').textContent='No card drawn yet';
+  document.getElementById('cardInfo').innerHTML='';
+  renderDeck();
+}
+
+// ======= QUIZ =======
+const QUESTIONS = [
+  {
+    q:"A bag has 5 red marbles and 5 blue marbles. What is P(red)?",
+    options:["1/10","1/5","1/2","5/1"],
+    answer:2,
+    explain:"There are 5 red marbles out of 10 total → 5/10 = 1/2."
+  },
+  {
+    q:"You roll a single 6-sided die. What is P(rolling a 3)?",
+    options:["1/3","1/6","2/6","3/6"],
+    answer:1,
+    explain:"There is 1 favorable outcome (rolling a 3) out of 6 total → P(3) = 1/6."
+  },
+  {
+    q:"A standard deck has 52 cards. What is P(drawing a heart ♥)?",
+    options:["1/52","1/13","1/4","4/13"],
+    answer:2,
+    explain:"There are 13 hearts out of 52 cards → 13/52 = 1/4."
+  },
+  {
+    q:"You roll two dice 36 times. Theoretically, how many times would you expect to roll a sum of 7?",
+    options:["4","5","6","7"],
+    answer:2,
+    explain:"P(sum=7) = 6/36 = 1/6. In 36 rolls → 36 × 1/6 = 6 times."
+  },
+  {
+    q:"You flip a coin 100 times and get 47 heads. What is the EXPERIMENTAL probability of heads?",
+    options:["1/2","47/53","47/100","53/100"],
+    answer:2,
+    explain:"Experimental probability = actual outcomes ÷ total trials = 47/100."
+  },
+  {
+    q:"A bag has 2 red, 3 blue, and 5 green marbles. What is P(NOT green)?",
+    options:["1/2","1/5","5/10","3/10"],
+    answer:0,
+    explain:"P(NOT green) = (2+3)/10 = 5/10 = 1/2. Or: 1 − P(green) = 1 − 5/10 = 5/10."
+  },
+  {
+    q:"From a standard deck, what is P(drawing a face card: J, Q, or K)?",
+    options:["3/52","12/52","4/52","1/4"],
+    answer:1,
+    explain:"There are 3 face cards per suit × 4 suits = 12 face cards → P = 12/52 = 3/13."
+  },
+  {
+    q:"If you roll a die and get a 5, then roll again, what is P(getting a 5 again)?",
+    options:["0 — it can't happen twice","1/36","1/6","5/6"],
+    answer:2,
+    explain:"Each roll is independent! The die has no memory. P(5) is always 1/6 regardless of past rolls."
+  }
+];
+
+function buildQuiz() {
+  const el = document.getElementById('quizContainer');
+  el.innerHTML='';
+  QUESTIONS.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='quiz-card';
+    card.id=`qcard${i}`;
+    const opts=q.options.map((o,oi)=>`<button class="quiz-option" id="qopt${i}_${oi}" onclick="answerQuiz(${i},${oi})">${o}</button>`).join('');
+    card.innerHTML=`<h3>Question ${i+1} of ${QUESTIONS.length}</h3><div class="quiz-q">${q.q}</div><div class="quiz-options">${opts}</div><div class="quiz-feedback" id="qfb${i}"></div>`;
+    el.appendChild(card);
+  });
+}
+
+function answerQuiz(qi, oi) {
+  if(quizAnswered[qi]) return;
+  quizAnswered[qi]=true;
+  const q=QUESTIONS[qi];
+  const correct=oi===q.answer;
+  if(correct){ score++; updateScore(); }
+
+  document.querySelectorAll(`[id^="qopt${qi}_"]`).forEach(btn=>btn.disabled=true);
+  document.getElementById(`qopt${qi}_${oi}`).classList.add(correct?'correct':'wrong');
+  if(!correct) document.getElementById(`qopt${qi}_${q.answer}`).classList.add('correct');
+
+  const fb=document.getElementById(`qfb${qi}`);
+  fb.className=`quiz-feedback show ${correct?'correct':'wrong'}`;
+  fb.textContent=`${correct?'✅ Correct!':'❌ Not quite.'} ${q.explain}`;
+
+  if(Object.keys(quizAnswered).length===QUESTIONS.length) showQuizSummary();
+}
+
+function showQuizSummary() {
+  const s=document.getElementById('quizSummary');
+  s.style.display='block';
+  const pct=Math.round(score/QUESTIONS.length*100);
+  document.getElementById('finalScore').textContent=`${score} / ${QUESTIONS.length} Correct (${pct}%)`;
+  let msg='';
+  if(pct>=87) msg='🌟 Outstanding! You\'re a probability pro!';
+  else if(pct>=62) msg='👍 Great work! Review the questions you missed.';
+  else msg='📚 Keep practicing — try the experiments again and retake the quiz!';
+  document.getElementById('finalMsg').textContent=msg;
+}
+
+function resetQuiz() {
+  score=0; quizAnswered={};
+  updateScore();
+  document.getElementById('quizSummary').style.display='none';
+  buildQuiz();
+}
+
+function updateScore() {
+  const total=QUESTIONS.length;
+  document.getElementById('scoreBadge').textContent=`Score: ${score} / ${total}`;
+  document.getElementById('progressFill').style.width=`${score/total*100}%`;
+}
+
+// ======= INIT =======
+updateDiceTally();
+renderMarbles();
+buildQuiz();
+renderDeck();
+</script>
+</body>
+</html>
